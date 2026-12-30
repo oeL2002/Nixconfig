@@ -1,0 +1,8 @@
+# Rebuilt by every `infra` run.
+.terraform/
+.terraform.lock.hcl
+config.tf.json
+# terraform.tfstate itself is committed (it is encrypted); its backup is not.
+terraform.tfstate.backup
+# A saved `plan -out`; apply it, then delete it.
+tfplan

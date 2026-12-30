@@ -1,0 +1,9 @@
+.direnv/
+.pre-commit-config.yaml
+
+# Claude Code's git worktrees live here -- a second checkout of this repo
+# inside itself, which must never be committed into it.
+.claude/
+
+# nix build's default symlink into the store.
+result

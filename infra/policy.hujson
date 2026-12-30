@@ -1,0 +1,45 @@
+{
+	// Service nodes (docs/service-nodes.md). Tagged so they are not "my
+	// devices": no grant has them as a source, so they reach nothing.
+	"tagOwners": {
+		"tag:service": ["autogroup:admin"],
+	},
+	// Service nodes may publish themselves through Funnel. A node does so
+	// only if its own config starts it; today only `gateway` will.
+	"nodeAttrs": [
+		{"target": ["tag:service"], "attr": ["funnel"]},
+	],
+
+	"hosts": {
+		"elitedesk1": "100.108.171.70",
+	},
+
+	"grants": [
+		// My own devices reach everything, service nodes included.
+		{"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]},
+
+		// Friends: only the Minecraft port, on what was shared with them.
+		{"src": ["autogroup:shared"], "dst": ["*"], "ip": ["tcp:25565"]},
+
+		// People I share the Turris exit node with may use it.
+		{
+			"src": ["autogroup:shared"],
+			"dst": ["autogroup:internet"],
+			"ip":  ["*"],
+		},
+	],
+
+	"ssh": [
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+	],
+
+	// Checked on every save: a service node must never reach a server.
+	"tests": [
+		{"src": "tag:service", "deny": ["elitedesk1:22", "elitedesk1:443"]},
+	],
+}
