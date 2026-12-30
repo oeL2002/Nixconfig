@@ -1,0 +1,63 @@
+# Weekly `nix flake update` on the branch flake-update, checked with
+# check.yml, and opened as a PR only if every check passes. See docs/ci.md.
+name: flake-update
+
+on:
+  schedule:
+    - cron: "0 4 * * 1" # Mondays 04:00 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - id: update
+        run: |
+          nix flake update
+          if git diff --quiet flake.lock; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C flake-update
+          git commit -qm "flake.lock: update $(date -u +%F)" flake.lock
+          git push -f origin flake-update
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # A PR opened with GITHUB_TOKEN triggers no workflows, so the checks run
+  # here, on the branch, before the PR exists.
+  check:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check.yml
+    with:
+      ref: flake-update
+
+  pr:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          if [ -z "$(gh pr list --head flake-update --state open --json number --jq '.[]')" ]; then
+            gh pr create --head flake-update --base master \
+              --title "flake.lock: weekly update" \
+              --body "All checks passed on this branch (eval, every host and home config, Android, VM tests). Merge, then deploy as usual."
+          fi
