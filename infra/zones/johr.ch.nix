@@ -1,6 +1,5 @@
-# johr.ch: mail at Purelymail. Built at Infomaniak ahead of the move; the
-# registrar still delegates to GoDaddy (ns77/ns78.domaincontrol.com) until the
-# nameservers are switched to ns11/ns12.infomaniak.ch.
+# johr.ch: mail at Purelymail. This zone is live: since 2026-12-30 the domain
+# is delegated to ns11/ns12.infomaniak.ch. It is still registered at GoDaddy.
 #
 # `data` is the record's value in parts, the shape the provider reads back:
 # ip (A, AAAA), target (CNAME, NS, MX), priority (MX), value (TXT, unquoted).

@@ -140,7 +140,8 @@ the new tailnet's singletons) → `infra apply` → new join secret, deploy serv
 
 ## Not covered
 
-- `johr.ch` is built at Infomaniak but still delegated to GoDaddy. Switch the
-  nameservers at the registrar to make the zone live.
+- `johr.ch` is delegated to Infomaniak since 2026-12-30, so this zone is live.
+  The domain is still registered at GoDaddy, where its nameservers are set by
+  hand.
 - Routes are approved by hand (Turris and GL-MT3000 exit node, 192.168.8.0/24).
   `autoApprovers` in the policy would declare that; it needs the routers tagged.
