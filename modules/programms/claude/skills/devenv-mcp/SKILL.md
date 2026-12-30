@@ -91,6 +91,10 @@ option. Two things learned packaging dbhub:
 - npm tarballs carry no lockfile. Generate one with
   `npm install --package-lock-only` against the tarball's `package.json`,
   vendor it next to `package.nix`, and `cp` it in via `postPatch`.
+- Trim `package.json` first (in `postPatch`, and the same way before
+  generating the lock): drop `devDependencies` when `dist/` is prebuilt, and
+  optional drivers the module does not use. Otherwise the lock carries
+  packages that never ship, and Dependabot flags every one of them.
 
 ## Never
 
