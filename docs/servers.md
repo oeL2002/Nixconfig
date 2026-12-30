@@ -435,9 +435,12 @@ sudo restic-gdrive restore latest --target /tmp/restore-test --include /persist/
 ls /tmp/restore-test/persist/var/log
 ```
 
-`checkOpts = ["--read-data-subset=2%"]` re-downloads and verifies 2% of stored
-data on every run, covering the whole repository in roughly seven weeks.
-Verifying the index alone would prove nothing about the bytes.
+After each backup, `restic check --read-data-subset=n/64` re-downloads and
+verifies one sixty-fourth of the stored data. `n` moves on by one each day, so
+every pack is read once every 64 days. Verifying the index alone would prove
+nothing about the bytes. A random `x%` subset would not do this: it draws a new
+sample on every run, so at 2% a day about a third of the packs are still unread
+after 50 days. The reasoning is in `restic.nix`.
 
 ## When a reboot does not come back
 

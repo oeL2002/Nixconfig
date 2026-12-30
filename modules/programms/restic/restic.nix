@@ -17,7 +17,12 @@
 #   2. `rclone config` to authorise a remote named `gdrive`.
 #   3. Put the resulting rclone.conf into secrets/rclone-gdrive.age.
 # See docs/servers.md.
-{config, ...}: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
   age.secrets = {
     restic-password.file = ../../../secrets/restic-password.age;
     rclone-gdrive.file = ../../../secrets/rclone-gdrive.age;
@@ -56,16 +61,46 @@
       "--keep-monthly 6"
     ];
 
-    # Setting checkOpts is what switches the check on at all (runCheck defaults
-    # to "checkOpts is non-empty"), and it runs in the same service as the
-    # backup.
-    #
-    # --read-data-subset actually re-downloads and verifies stored data, rather
-    # than only checking that the index is self-consistent. 2% daily covers the
-    # whole repository in roughly seven weeks at a bandwidth cost small enough
-    # to ignore. A backup nobody ever reads back is not a backup.
-    checkOpts = ["--read-data-subset=2%"];
+    # No checkOpts: the module's check is a fixed command line, and the check
+    # below needs an argument that changes every day. An empty list also turns
+    # the module's own check off (runCheck defaults to "checkOpts is
+    # non-empty"), so the repository is not checked twice. The per-service
+    # backups inherit this empty list, so the same holds for them.
   };
+
+  # Read every stored byte back, one fixed slice a day.
+  #
+  # A plain `restic check` reads only the index and metadata. It proves the
+  # repository is consistent, not that the stored data still decrypts: a pack
+  # the provider lost or corrupted passes it. --read-data-subset downloads
+  # data packs and verifies their hashes. A backup nobody reads back is not a
+  # backup.
+  #
+  # Why n/t and not x%: x% draws a fresh random sample on every run, seeded
+  # from the clock. At 2% a day, a given pack is still unread after 50 days
+  # with probability 0.98^50, about 36%. n/t is deterministic: restic splits
+  # the packs into t groups by the first byte of their ID and reads group n.
+  # n advances by one per day (days since the epoch, so no jump at New Year),
+  # so every pack is read once every t days. t = 64 divides 256, so the groups
+  # are equal: 1/64 of the repository a day, all of it every 64 days. A day the
+  # machine is off skips that day's group until the next cycle.
+  #
+  # ExecStartPost runs in the backup's own unit, so it has the same repository,
+  # password, rclone config and cache, and runs only after backup and prune
+  # succeeded. It is added to every restic backup on the host, so the
+  # per-service repositories from service-node.nix are covered too.
+  systemd.services = lib.mapAttrs' (name: backup:
+    lib.nameValuePair "restic-backups-${name}" {
+      serviceConfig.ExecStartPost = [
+        (pkgs.writeShellScript "restic-check-${name}" ''
+          set -eu
+          groups=64
+          group=$(( $(${pkgs.coreutils}/bin/date +%s) / 86400 % groups + 1 ))
+          exec ${lib.getExe backup.package} check --read-data-subset="$group/$groups"
+        '')
+      ];
+    })
+  config.services.restic.backups;
 
   # No persistence entry on purpose. The only local state is the cache at
   # /var/cache/restic-backups-gdrive, which systemd creates via CacheDirectory
