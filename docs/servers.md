@@ -183,11 +183,10 @@ as confirmation, and nothing else. What it does, in order:
 4. runs nixos-anywhere's `kexec` phase alone, finds the installer's new address
    on the router by MAC (see below), and runs `disko,install,reboot` against it
 
-It used to be a block to paste. A pasted block that half-runs is how a disk
-gets formatted with a missing key, so it is a script now.
+It is a script, not a block to paste: a pasted block that half-runs is how a
+disk gets formatted with a missing key.
 
-Two things the script gets right that a hand-run nixos-anywhere gets wrong,
-both learned the hard way.
+Two things the script gets right that a hand-run nixos-anywhere gets wrong.
 
 `--disk-encryption-keys <remote> <local>` takes the **remote** path first, and it
 must equal `passwordFile` in `hosts/<host>/disko.nix` **character for character**.

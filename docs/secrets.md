@@ -122,14 +122,12 @@ empty `systems = []` ahead of the secret that needs it.
 
 ## The fleet identity, and why servers do not use their host key
 
-This section used to be called "Not covered yet: NixOS and impermanence" and
-correctly predicted the trap:
+Under impermanence the decryption key lives in what gets wiped. agenix
+decrypts with `/etc/ssh/ssh_host_ed25519_key`; erase `/etc` and it is
+regenerated as a *different* key, and every secret encrypted to the old one is
+dead.
 
-> the decryption key lives in what gets wiped. agenix decrypts with
-> `/etc/ssh/ssh_host_ed25519_key`; erase `/etc` and it is regenerated as a
-> *different* key, and every secret encrypted to the old one is dead
-
-That is real, and persisting `/etc/ssh/ssh_host_*` with `neededForBoot = true`
+Persisting `/etc/ssh/ssh_host_*` with `neededForBoot = true`
 does fix it — `modules/profiles/impermanence.nix` puts sshd's host keys in
 `/persist/etc/ssh`, and `hosts/T430/disko.nix` marks `/persist` as
 `neededForBoot`.

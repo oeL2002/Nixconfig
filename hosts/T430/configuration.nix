@@ -86,10 +86,8 @@
   services = {
     tailscale.authKeyFile = config.age.secrets.tailscale-authkey.path;
 
-    # Why this host went missing from the LAN the night before it was set up:
-    # nothing stopped the lid from suspending it. Note that
-    # services.logind.extraConfig is removed in this nixpkgs and the old
-    # lidSwitch names are renamed into settings.Login (logind.nix:104).
+    # A laptop run as a server: closing the lid must not suspend it and drop
+    # it off the LAN.
     logind.settings.Login = {
       HandleLidSwitch = "ignore";
       HandleLidSwitchExternalPower = "ignore";

@@ -23,8 +23,6 @@
       nix-direnv.enable = true;
     };
 
-    # Replaces the hand-written PROMPT that used to open initContent.
-    #
     # The default git_branch symbol is a Nerd Font glyph, so it renders as a
     # tofu box anywhere that font is missing. The prompt is drawn by whatever
     # terminal is in front of you -- Windows Terminal here, an unknown client
@@ -35,9 +33,8 @@
       settings.git_branch.symbol = "git:";
     };
 
-    # Ctrl-R fuzzy history, Ctrl-T file picker, Alt-C cd. The package used to
-    # sit in a plain home.packages list with no shell integration, so none of
-    # those keys were bound.
+    # Ctrl-R fuzzy history, Ctrl-T file picker, Alt-C cd. The shell
+    # integration binds these keys; the package alone binds none.
     fzf = {
       enable = true;
       enableZshIntegration = true;

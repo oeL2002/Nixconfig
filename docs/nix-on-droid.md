@@ -3,10 +3,9 @@
 `nixOnDroidConfigurations.Android` configures the
 [Nix-on-Droid](https://github.com/nix-community/nix-on-droid) app: a terminal
 that runs Nix as an ordinary Android app, using proot instead of a VM or root.
-It replaces the earlier `droid@AndroidTerminal` host, which was Home Manager
-inside the Debian VM of Android's Terminal app.
+Compared with Home Manager inside the Debian VM of Android's Terminal app:
 
-| | Debian VM (before) | Nix-on-Droid (now) |
+| | Debian VM | Nix-on-Droid |
 |---|---|---|
 | Base system | Debian, managed by apt | none; Nix provides everything |
 | `/etc`, login shell | by hand | `hosts/Android/nix-on-droid.nix` |

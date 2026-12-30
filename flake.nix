@@ -275,7 +275,7 @@
       ./modules/profiles/base.nix
       ./modules/profiles/desktop.nix
     ];
-    # One shell per Athena role instead of 134 packages in the daily profile:
+    # One shell per Athena role instead of every role in the daily profile:
     # `nix develop .#network` is the activation, nothing reaches PATH
     # otherwise, and nothing builds until first entered. Read from the role
     # directory rather than a hand-kept list so the set tracks upstream.

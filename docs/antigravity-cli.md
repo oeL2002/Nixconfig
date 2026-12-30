@@ -1,7 +1,8 @@
 # Antigravity CLI under Nix
 
-Configured by `modules/programms/antigravity-cli/antigravity-cli.nix` on all
-three Home Manager hosts (`UbuntuWSL`, `solarthesisubuntu`, and `Android`). Claude Code and Codex stay installed alongside it.
+Configured by `modules/programms/antigravity-cli/antigravity-cli.nix` on the
+hosts that list it in `flake.nix`. Claude Code and Codex stay installed
+alongside it.
 
 ## Package version
 
@@ -154,7 +155,6 @@ Run a harmless Zotero read, and verify that a risky Zotero tool (such as
 `zotero_delete_item` or `zotero_update_item`) asks for confirmation before
 executing (cancel the prompt rather than running it).
 
-Repeat activation and sign-in on `solarthesisubuntu` and `Android` as
-needed. Remember that `nix flake check` proves evaluation, packaging, and
+Repeat activation and sign-in on each other host that lists the module. Remember that `nix flake check` proves evaluation, packaging, and
 `versionCheckHook`; OAuth sign-in, keyring persistence, and live MCP startup are
 verified on each host after activation.
