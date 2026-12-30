@@ -72,6 +72,12 @@ collision with an existing file.
   `flake.nix`. `nixpkgs.legacyPackages` cannot carry config, and home-manager's
   `nixpkgs.config` is ignored when `pkgs` is passed in.
 
+## CI
+
+GitHub Actions builds every host, home config and check on each PR and push,
+and opens a weekly flake-update PR only when everything passes. See
+`docs/ci.md`.
+
 ## Service nodes
 
 A service that should move between servers, or be shared on its own, runs in
