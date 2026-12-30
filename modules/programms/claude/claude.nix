@@ -24,17 +24,17 @@ in {
 
     # Written to ~/.claude/settings.json as a read-only store symlink.
     #
-    # This deliberately replaced an earlier `--settings <store>.json` wrapper
-    # flag. The flag kept settings.json writable, but only the terminal binary
-    # ever saw it: the VS Code extension ships its own bundled claude
-    # (resources/native-binary/claude) and has no setting to point elsewhere,
-    # so it never got the flag. settings.json is the one surface both read.
+    # Not a `--settings <store>.json` wrapper flag. That would keep
+    # settings.json writable, but only the terminal binary would see it: the
+    # VS Code extension ships its own bundled claude
+    # (resources/native-binary/claude) and has no setting to point elsewhere.
+    # settings.json is the one surface both read.
     #
     # Making it read-only is safe, not merely tolerable. Claude writes this
     # file atomically, as `<realpath>.tmp.<pid>` next to the resolved target,
-    # so a write lands in the Nix store and fails with EACCES. Verified: the
-    # symlink survives intact, nothing is corrupted, and home-manager
-    # activation is unaffected. The cost is that in-app writes to *user*
+    # so a write lands in the Nix store and fails with EACCES. The symlink
+    # survives intact, nothing is corrupted, and home-manager activation is
+    # unaffected. The cost is that in-app writes to *user*
     # settings fail loudly: /config theme changes and ad-hoc
     # `claude plugin install`. Both are declared here instead.
     #
@@ -59,9 +59,8 @@ in {
         # Auto mode would otherwise approve the shared risky Zotero tool list.
         # The `plugin_hm_` prefix is not optional: home-manager delivers
         # mcpServers as a synthetic plugin named `hm`, so a plain
-        # `mcp__zotero__*` rule silently matches nothing. The plugin was once
-        # named `claude-code-home-manager`; if home-manager renames it again,
-        # these rules go dead without warning. Check the tool names that
+        # `mcp__zotero__*` rule silently matches nothing. If home-manager
+        # renames the plugin, these rules go dead without warning. Check the tool names that
         # Claude Code shows after an upgrade.
         ask = map (t: "mcp__plugin_hm_zotero__${t}") zoteroMcp.riskyTools;
       };
@@ -94,9 +93,8 @@ in {
     # Ubuntu 24.04 with kernel.apparmor_restrict_unprivileged_userns = 1, which
     # blocks the user namespaces Chromium's sandbox needs -- but Playwright
     # launches Chromium unsandboxed by default (hence its opt-in `--sandbox`),
-    # so it is unaffected. Verified end to end there: navigate + title read
-    # back, same store hash as UbuntuWSL. Use `--no-sandbox` only if that
-    # default ever changes; it drops the renderer's isolation boundary.
+    # so it is unaffected. Use `--no-sandbox` only if that default ever
+    # changes; it drops the renderer's isolation boundary.
     #
     # Store paths are safe here, unlike ones hand-written into ~/.claude.json:
     # home-manager compiles this into a plugin-delivered .mcp.json that is
@@ -129,8 +127,8 @@ in {
     # No fallback and no `[ -r ]` guard, deliberately: one path. `set -e` is
     # what makes that honest -- without it a failed `.` only warns and the
     # server would start keyless, reporting the same "missing env" error as a
-    # wrong key. A host that is not yet a recipient in secrets/secrets.nix now
-    # dies at startup instead, which names the real cause.
+    # wrong key. A host that is not yet a recipient in secrets/secrets.nix
+    # dies at startup, which names the real cause.
     #
     # XDG_RUNTIME_DIR is defaulted rather than assumed. age.secretsDir is a
     # string carrying the *literal* ''${XDG_RUNTIME_DIR}, expanded by this

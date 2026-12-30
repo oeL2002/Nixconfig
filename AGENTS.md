@@ -93,22 +93,22 @@ apply. See `docs/infra.md`.
 
 ## Claude Code
 
-Managed by `modules/programms/claude/claude.nix` on all three Home Manager
-hosts. See `docs/claude-code.md` for how the layers fit together — in
+Managed by `modules/programms/claude/claude.nix` on the hosts that list it in
+`flake.nix`. See `docs/claude-code.md` for how the layers fit together — in
 particular, why `~/.claude/settings.json` is a read-only symlink and `/config`
 fails on purpose.
 
 ## Codex
 
-Managed by `modules/programms/codex/codex.nix` on all three Home Manager hosts
-while Claude stays installed. See `docs/codex.md` for the writable-config sync,
+Managed by `modules/programms/codex/codex.nix` on the hosts that list it in
+`flake.nix`, beside Claude. See `docs/codex.md` for the writable-config sync,
 model profiles, approval policy, MCP safeguards, activation steps, and runtime
 checks.
 
 ## Antigravity CLI
 
-Managed by `modules/programms/antigravity-cli/antigravity-cli.nix` on all three
-Home Manager hosts. See `docs/antigravity-cli.md` for the read-only settings and
+Managed by `modules/programms/antigravity-cli/antigravity-cli.nix` on the hosts
+that list it in `flake.nix`. See `docs/antigravity-cli.md` for the read-only settings and
 MCP symlinks, MCP safeguards, Ponytail plugin layout, auth behavior, and runtime
 checks.
 

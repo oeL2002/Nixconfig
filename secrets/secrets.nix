@@ -8,10 +8,10 @@
 # the home-manager module.
 #
 # `fleet` is a native age identity shared by every NixOS server, generated with
-# `age-keygen` and kept in Bitwarden. Servers used to be expected to contribute
-# their own host key, which meant every new host forced a `secrets.nix` edit, an
-# `agenix --rekey` and a commit *before* its first boot -- miss that order and
-# the box comes up unable to decrypt anything. One shared identity removes the
+# `age-keygen` and kept in Bitwarden. Not per-host keys: with those, every new
+# host forces a `secrets.nix` edit, an `agenix --rekey` and a commit *before*
+# its first boot -- miss that order and the box comes up unable to decrypt
+# anything. One shared identity removes the
 # ordering problem: a new server needs no change in this file at all.
 #
 # The cost is blast radius: this one key opens every secret below on every

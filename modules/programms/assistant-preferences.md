@@ -33,6 +33,20 @@ of a permission error, missing access, or because you need my help, say so and
 stop to ask me rather than hacking around the problem or making a compromised
 solution.
 
+## Code comments
+
+A comment states what is true of the code as it stands: a constraint, a reason,
+a trap. Never how the code got here ("replaced", "used to", "now", "no longer",
+"once", "earlier", "verified"). The reader never saw the old version, so that
+story is stale the day it lands. It belongs in the commit message.
+
+Do not restate a fact that another file owns: a host list, a count, a line
+number, "X inherits this". It goes stale when that file changes, and nothing
+catches it. Name the file to look in, or say nothing.
+
+When you change code, grep for comments and docs that name it, and fix them in
+the same commit.
+
 ## Nix-managed environment
 
 This machine's assistant setup and durable tools are managed declaratively with

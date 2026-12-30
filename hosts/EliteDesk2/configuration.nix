@@ -1,6 +1,6 @@
-# EliteDesk2. An HP EliteDesk 800 G2 SFF that used to run OPNsense: i7-6700,
-# 8 GB, one 894 GiB SSD, UEFI. Wired on eno1; the Intel dual-port card (igb,
-# ens6f0/ens6f1) left over from the OPNsense days is unused.
+# EliteDesk2. An HP EliteDesk 800 G2 SFF: i7-6700, 8 GB, one 894 GiB SSD,
+# UEFI. Wired on eno1; the Intel dual-port card (igb, ens6f0/ens6f1) is
+# unused.
 #
 # Built like EliteDesk1: tmpfs root, LUKS, remote unlock, no console autologin.
 # Everything shared is in modules/profiles/{base,luks,impermanence}.nix; what

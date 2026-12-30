@@ -31,14 +31,13 @@ only. Config must go in a **file** both binaries read.
 That is why settings live in `settings.json` rather than behind a
 `--settings` flag.
 
-**MCP servers are no longer part of this problem.** Since claude-code
-2.1.157, `programs.claude-code.mcpServers` does not wrap the binary: it
+**MCP servers are not part of this problem.** For claude-code 2.1.157 and
+later, `programs.claude-code.mcpServers` does not wrap the binary: it
 compiles into a synthetic plugin holding a `.mcp.json` and symlinks it to
-`~/.claude/skills/claude-code-home-manager`, which both binaries read. Older
-notes here claimed it worked by wrapping with `--mcp-config`; that was true
-of an earlier home-manager. The gate is `useLegacyPluginWrapper` in
-`modules/programs/claude-code/default.nix` — check it before believing
-either claim. Choose by scope now, not mechanism: global servers in
+`~/.claude/skills/claude-code-home-manager`, which both binaries read. The
+gate is `useLegacyPluginWrapper` in home-manager's
+`modules/programs/claude-code/default.nix`; check it after a home-manager
+update. Choose by scope, not mechanism: global servers in
 `claude.nix`, per-project ones in `.mcp.json`.
 
 **The split is avoidable.** Running `claude` in VS Code's integrated terminal
@@ -78,8 +77,7 @@ default is the working directory, so every repo would collect a stray
 `.playwright-mcp/`. And `--headless` is safe on solarthesisubuntu despite
 `kernel.apparmor_restrict_unprivileged_userns = 1` blocking the user
 namespaces Chromium's sandbox needs, because Playwright launches Chromium
-unsandboxed by default — hence its opt-in `--sandbox` flag. Verified there
-end to end.
+unsandboxed by default — hence its opt-in `--sandbox` flag.
 
 `zotero`: **54yyyu/zotero-mcp**, on PyPI as `zotero-mcp-server`, 37 tools —
 read *and* write, so a source found while researching can be added with
@@ -212,8 +210,9 @@ already exists — including `zotero_manage_note`, which trashes notes despite
 the mild name, `zotero_batch_update`, which edits many items per call, and the
 relation, collection-membership, and duplicate-merge tools.
 
-Those rules must carry the `mcp__plugin_claude-code-home-manager_zotero__`
-prefix. home-manager delivers `mcpServers` as a synthetic plugin, so a plain
+Those rules must carry the `mcp__plugin_hm_zotero__` prefix. home-manager
+delivers `mcpServers` as a synthetic plugin named `hm` (its directory is
+`claude-code-home-manager`, but the rule uses the plugin name), so a plain
 `mcp__zotero__*` rule silently matches nothing and you get no prompt at all.
 
 ## What stays mutable, and must
@@ -233,7 +232,7 @@ prefix. home-manager delivers `mcpServers` as a synthetic plugin, so a plain
 `/config` and ad-hoc `claude plugin install` will fail with `EACCES`. That is
 the accepted trade for the VS Code extension seeing the config at all.
 
-It fails **safely**, which was verified rather than assumed: Claude writes
+It fails **safely**: Claude writes
 this file atomically as `<realpath>.tmp.<pid>` beside the resolved target, so
 the write lands in the Nix store and is refused. The symlink survives intact,
 nothing is corrupted, and home-manager activation is unaffected.
