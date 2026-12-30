@@ -587,7 +587,6 @@
           ./hosts/solarthesisubuntu/home.nix
 
           ./modules/programms/poppler/poppler.nix
-          ./modules/programms/antigravity-cli/antigravity-cli.nix
           ./modules/programms/claude/claude.nix
           ./modules/programms/codex/codex.nix
           ./modules/programms/nvf/nvf.nix

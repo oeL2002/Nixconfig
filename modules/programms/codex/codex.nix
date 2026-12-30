@@ -82,8 +82,10 @@ in {
   home = {
     # Pinned Codex reads plugin enablement only from writable user config. Use
     # its own CLI to add the marker after Home Manager links the local plugin.
+    # Scope the check to the local marketplace: a bare plugin list also refreshes
+    # the remote catalog, which costs a network round trip and a ~400 MB parse.
     activation.enableCodexPonytail = lib.hm.dag.entryAfter ["linkGeneration"] ''
-      if ! ${pkgs.codex}/bin/codex plugin list --json \
+      if ! ${pkgs.codex}/bin/codex plugin list --json -m home-manager \
         | ${pkgs.jq}/bin/jq -e \
           'any(.installed[]?; .pluginId == "ponytail@home-manager" and .enabled == true)' \
           >/dev/null; then
