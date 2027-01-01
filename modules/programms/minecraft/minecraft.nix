@@ -10,7 +10,12 @@
 # enforced whitelist (the account must be one of ours). Ops are not
 # declarative; grant one from the host with
 #   echo 'op <name>' > /proc/$(machinectl show minecraft -p Leader --value)/root/run/minecraft-server.stdin
-{config, ...}: let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
   uid = 25565;
   dataDir = "/var/lib/minecraft";
   hostDataDir = "/persist/services/minecraft/var-lib-minecraft";
@@ -33,16 +38,27 @@ in {
   # uuid from https://api.mojang.com/users/profiles/minecraft/<account> (add
   # the dashes: 8-4-4-4-12). `[]` lets nobody in. Edit with
   #   cd secrets && agenix -e minecraft-whitelist.age
-  # then deploy; the server re-reads it when the container restarts.
+  # then deploy. The deploy restarts the container, which disconnects players;
+  # see service-node.nix.
   age.secrets.minecraft-whitelist.file = ../../../secrets/minecraft-whitelist.age;
 
-  # The whitelist reaches the server only as a copy made at container start
-  # (nspawn --load-credential). Editing the secret keeps its /run/agenix path,
-  # so the container unit is unchanged and a deploy would not restart it. The
-  # encrypted file is a store path that changes with every edit: restart on it.
-  systemd.services."container@minecraft".restartTriggers = [
-    config.age.secrets.minecraft-whitelist.file
-  ];
+  # The server treats a whitelist it cannot parse as empty: one warning in its
+  # log, everyone turned away, every unit healthy. Check the shape on the host,
+  # where the secret is always decrypted, before the container starts. A bad
+  # file then fails container@minecraft during the switch, so the deploy fails
+  # and deploy-rs rolls back to the previous generation and its secret.
+  systemd.services."container@minecraft".preStart = lib.mkBefore ''
+    if ! ${pkgs.jq}/bin/jq -e '
+      type == "array" and all(.[];
+        type == "object"
+        and (.name | type == "string" and length > 0)
+        and (.uuid | type == "string"
+             and test("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")))
+    ' ${config.age.secrets.minecraft-whitelist.path} > /dev/null; then
+      echo 'minecraft-whitelist: not a JSON list of {"name", "uuid"} with dashed lowercase uuids' >&2
+      exit 1
+    fi
+  '';
 
   serviceNodes.minecraft = {
     slot = 1;

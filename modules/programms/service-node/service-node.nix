@@ -59,6 +59,19 @@
   # host's own 41641, so the host's NAT can keep the port when it masquerades.
   tsPort = node: 41641 + node.slot;
 
+  # A hash of the encrypted file behind a credential's host path. The hash, not
+  # the path: in a flake the path lies inside the whole repo's store copy,
+  # which changes on every commit and would restart every container on every
+  # deploy. A credential that is not an agenix secret would have nothing to
+  # restart the container on, so an edit would silently never arrive: refuse
+  # it at evaluation instead.
+  agenixHashFor = path: let
+    hits = lib.filter (s: s.path == path) (lib.attrValues config.age.secrets);
+  in
+    if hits == []
+    then throw "serviceNodes: credential ${path} is not an age.secrets path; edits to it would never reach the running container."
+    else builtins.hashFile "sha256" (lib.head hits).file;
+
   # Never reachable, not even by tailscaled: 100.64.0.0/10 is the tailnet (and
   # CGNAT) -- tailscaled talks to peers' real endpoints, never their tailnet
   # IPs; the rest is link-local, multicast and reserved.
@@ -108,7 +121,9 @@
           Host files handed to the container as nspawn credentials, by id.
           Inside, each is /run/credentials/@system/<id>, readable by root;
           a service gets it with LoadCredential = "<x>:<that path>". The
-          host file is read at container start and never mounted in.
+          host file is read at container start and never mounted in. Each
+          must be an age.secrets path: the container restarts when that
+          secret's encrypted file changes, so a deploy delivers the edit.
         '';
       };
 
@@ -260,6 +275,17 @@ in {
         };
       })
       cfg;
+
+    # nspawn copies each credential once, at container start. An edited agenix
+    # secret keeps its /run/agenix path, so the container unit does not change
+    # and a deploy alone would leave the old copy running. Restart the
+    # container when the encrypted file's contents change (agenix re-encrypts
+    # on every edit). See agenixHashFor for why each must be an agenix secret.
+    systemd.services = lib.mapAttrs' (name: node:
+      lib.nameValuePair "container@${name}" {
+        restartTriggers = map agenixHashFor (lib.attrValues node.credentials);
+      })
+    cfg;
 
     # Each state directory exists before the container starts, owned by the
     # host uid its container uid maps to.

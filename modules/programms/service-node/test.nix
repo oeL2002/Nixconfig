@@ -54,7 +54,19 @@ in {
       # Stands in for agenix, which the real host provides.
       options.age.secrets = lib.mkOption {type = lib.types.attrsOf lib.types.anything;};
       config = {
-        age.secrets.tailscale-authkey.path = "/etc/fake-authkey";
+        # `file` stands for a real secret's encrypted file: the container
+        # restarts when its contents change, so every credential needs one.
+        # Any file will do; only its hash is read.
+        age.secrets = {
+          tailscale-authkey = {
+            path = "/etc/fake-authkey";
+            file = ./test.nix;
+          };
+          probe-secret = {
+            path = "/etc/fake-probe-secret";
+            file = ./test.nix;
+          };
+        };
         environment = {
           etc = {
             "fake-authkey".text = "tskey-client-not-a-real-secret";
