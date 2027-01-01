@@ -36,6 +36,14 @@ in {
   # then deploy; the server re-reads it when the container restarts.
   age.secrets.minecraft-whitelist.file = ../../../secrets/minecraft-whitelist.age;
 
+  # The whitelist reaches the server only as a copy made at container start
+  # (nspawn --load-credential). Editing the secret keeps its /run/agenix path,
+  # so the container unit is unchanged and a deploy would not restart it. The
+  # encrypted file is a store path that changes with every edit: restart on it.
+  systemd.services."container@minecraft".restartTriggers = [
+    config.age.secrets.minecraft-whitelist.file
+  ];
+
   serviceNodes.minecraft = {
     slot = 1;
     state.${dataDir} = uid;
